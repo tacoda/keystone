@@ -288,7 +288,7 @@ func lintCmd() *cobra.Command {
 
 func listCmd() *cobra.Command {
 	c := &cobra.Command{
-		Use:                "list [<kind>] [--tag <tag>]...",
+		Use:                "list [<kind>] [--tag <tag>]... [--json]",
 		Short:              "List primitives, filtered by kind and / or tag",
 		DisableFlagParsing: true,
 		RunE:               runAndForward(runList),
