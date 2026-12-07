@@ -18,7 +18,7 @@ import (
 )
 
 // runDoctor handles `keystone doctor [--dir <path>] [--charter-root <name>]
-// [--paths-only] [--policies-only] [--drift-only]`.
+// [--paths-only] [--policies-only] [--drift-only] [--budget] [--quiet]`.
 //
 // Runs three independent checks against an existing install:
 //
@@ -40,6 +40,7 @@ import (
 func runDoctor(args []string) error {
 	dir := "."
 	runAll := true
+	quiet := false
 	var runPaths, runPoliciesCheck, runDriftCheck, runBudget, fix bool
 
 	for i := 0; i < len(args); i++ {
@@ -70,6 +71,8 @@ func runDoctor(args []string) error {
 			runBudget = true
 		case a == "--fix":
 			fix = true
+		case a == "--quiet":
+			quiet = true
 		case strings.HasPrefix(a, "-"):
 			return fmt.Errorf("unknown flag %s", a)
 		default:
@@ -96,14 +99,14 @@ func runDoctor(args []string) error {
 		if err != nil {
 			return fmt.Errorf("path check: %w", err)
 		}
-		printPathReport(violations, charterRoot)
+		printPathReport(violations, charterRoot, quiet)
 		if len(violations) > 0 {
 			hadErrors = true
 		}
 	}
 
 	if runPoliciesCheck {
-		errs, err := checkPolicyIntegrity(absDir, charterRoot)
+		errs, err := checkPolicyIntegrity(absDir, charterRoot, quiet)
 		if err != nil {
 			return fmt.Errorf("policy check: %w", err)
 		}
@@ -117,18 +120,18 @@ func runDoctor(args []string) error {
 		if err != nil {
 			return fmt.Errorf("drift check: %w", err)
 		}
-		printTemplateDrift(drifts, charterRoot)
+		printTemplateDrift(drifts, charterRoot, quiet)
 		// Template drift is informational — never sets hadErrors.
 	}
 
 	if runBudget {
-		if err := runBudgetReport(absDir, charterRoot); err != nil {
+		if err := runBudgetReport(absDir, charterRoot, quiet); err != nil {
 			return fmt.Errorf("budget check: %w", err)
 		}
 		// Budget over-runs are warnings, not errors — never sets hadErrors.
 	}
 
-	printAdaptersState(absDir)
+	printAdaptersState(absDir, quiet)
 
 	if hadErrors {
 		return fmt.Errorf("doctor found issues — see above")
@@ -139,7 +142,11 @@ func runDoctor(args []string) error {
 // printAdaptersState reports configured host adapters as opt-in state
 // (6.0): keystone projects only for listed adapters, added via
 // `keystone target add`; until then only the AGENTS.md block exists.
-func printAdaptersState(projectDir string) {
+func printAdaptersState(projectDir string, quiet bool) {
+	if quiet {
+		// Adapter state is informational — not a failing or warning check.
+		return
+	}
 	cfg, err := config.ReadProjectConfig(projectDir)
 	if err != nil || cfg == nil {
 		return
@@ -155,12 +162,12 @@ func printAdaptersState(projectDir string) {
 // runBudgetReport prints the context budget summary. Always informational
 // in doctor — an exceeded cap prints but never sets a non-zero exit;
 // `keystone verify` and `keystone budget` enforce caps.
-func runBudgetReport(projectDir, _ string) error {
+func runBudgetReport(projectDir, _ string, quiet bool) error {
 	r, err := measureBudget(projectDir)
 	if err != nil {
 		return err
 	}
-	printBudgetSummary(os.Stdout, r)
+	printBudgetSummary(os.Stdout, r, quiet)
 	return nil
 }
 
@@ -168,7 +175,7 @@ func printDoctorUsage(w *os.File) {
 	fmt.Fprint(w, `keystone doctor — audit an existing charter install
 
 Usage:
-  keystone doctor [--dir <path>] [--charter-root <name>] [--paths-only|--policies-only|--drift-only]
+  keystone doctor [--dir <path>] [--charter-root <name>] [--paths-only|--policies-only|--drift-only] [--quiet]
 
 Runs three independent checks by default:
 
@@ -191,7 +198,9 @@ Flags:
                           exits non-zero.
   --dir <path>            Project root (defaults to cwd).
   --charter-root <name>   Override the charter folder (defaults to the
-                          value in keystone.json, then "charter").
+                           value in keystone.json, then "charter").
+  --quiet                 Print only the checks that fail or warn; clean
+                           checks stay silent. The exit code is unchanged.
 `)
 }
 
@@ -281,9 +290,11 @@ func brokenLink(dir, target string) bool {
 	return err != nil
 }
 
-func printPathReport(hits []pathViolation, charterRoot string) {
+func printPathReport(hits []pathViolation, charterRoot string, quiet bool) {
 	if len(hits) == 0 {
-		fmt.Fprintf(os.Stdout, "✓ paths: every relative link resolves\n")
+		if !quiet {
+			fmt.Fprintf(os.Stdout, "✓ paths: every relative link resolves\n")
+		}
 		return
 	}
 	sort.Slice(hits, func(i, j int) bool {
@@ -302,17 +313,21 @@ func printPathReport(hits []pathViolation, charterRoot string) {
 
 // --- Policy integrity check ---------------------------------------------
 
-func checkPolicyIntegrity(projectDir, charterRoot string) (int, error) {
+func checkPolicyIntegrity(projectDir, charterRoot string, quiet bool) (int, error) {
 	cfg, err := config.ReadProjectConfig(projectDir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			fmt.Fprintf(os.Stdout, "  no %s — skipping policy check\n", config.ProjectConfigFile)
+			if !quiet {
+				fmt.Fprintf(os.Stdout, "  no %s — skipping policy check\n", config.ProjectConfigFile)
+			}
 			return 0, nil
 		}
 		return 0, err
 	}
 	if len(cfg.Policies) == 0 {
-		fmt.Fprintf(os.Stdout, "✓ policies: keystone.json declares no policies — nothing to verify\n")
+		if !quiet {
+			fmt.Fprintf(os.Stdout, "✓ policies: keystone.json declares no policies — nothing to verify\n")
+		}
 		return 0, nil
 	}
 	lf, err := lockfile.Read(projectDir)
@@ -349,7 +364,9 @@ func checkPolicyIntegrity(projectDir, charterRoot string) (int, error) {
 		}
 	}
 	if !res.HasDrift() && !res.HasErrors() {
-		fmt.Fprintf(os.Stdout, "✓ policies: all %d policy(s) clean (no drift, no strict violations)\n", len(cfg.Policies))
+		if !quiet {
+			fmt.Fprintf(os.Stdout, "✓ policies: all %d policy(s) clean (no drift, no strict violations)\n", len(cfg.Policies))
+		}
 	}
 	return errs, nil
 }
@@ -397,9 +414,11 @@ func checkTemplateDrift(projectDir, charterRoot string) ([]templateDiff, error) 
 	return diffs, nil
 }
 
-func printTemplateDrift(diffs []templateDiff, charterRoot string) {
+func printTemplateDrift(diffs []templateDiff, charterRoot string, quiet bool) {
 	if len(diffs) == 0 {
-		fmt.Fprintf(os.Stdout, "✓ drift: every default file matches the binary's current templates\n")
+		if !quiet {
+			fmt.Fprintf(os.Stdout, "✓ drift: every default file matches the binary's current templates\n")
+		}
 		return
 	}
 	fmt.Fprintf(os.Stdout, "ℹ drift: %d scaffolded file(s) diverge from the current templates\n", len(diffs))
