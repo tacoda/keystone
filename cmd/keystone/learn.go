@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -137,18 +138,34 @@ func runLearn(args []string) error {
 	return nil
 }
 
-// runLearningList handles `keystone learning list` — the inbox, newest
-// first, one line per candidate. Promotion is synthesize's judgment, not
-// a command.
+// learningCandidate is one inbox entry as `--json` emits it: the same
+// fields the text line shows — path, proposed layer, source.
+type learningCandidate struct {
+	Path   string `json:"path"`
+	Layer  string `json:"layer,omitempty"`
+	Source string `json:"source,omitempty"`
+}
+
+// runLearningList handles `keystone learning list [--json] [--dir D]` —
+// the inbox, newest first, one line per candidate. Promotion is
+// synthesize's judgment, not a command.
 func runLearningList(args []string) error {
-	absDir, err := filepath.Abs(dirArg(args))
+	dir, asJSON := ".", false
+	help, err := parseFlags(args,
+		map[string]*string{"--dir": &dir},
+		map[string]*bool{"--json": &asJSON},
+		func() { printLearningListUsage(os.Stdout) })
+	if help || err != nil {
+		return err
+	}
+	absDir, err := filepath.Abs(dir)
 	if err != nil {
 		return err
 	}
 	inbox := filepath.Join(absDir, learningInbox)
 	entries, err := os.ReadDir(inbox)
 	if os.IsNotExist(err) {
-		fmt.Fprintln(os.Stdout, "(learning inbox empty)")
+		printLearningList(os.Stdout, asJSON, nil)
 		return nil
 	}
 	if err != nil {
@@ -170,22 +187,58 @@ func runLearningList(args []string) error {
 		items = append(items, item{filepath.Join(learningInbox, e.Name()), info.ModTime()})
 	}
 	if len(items) == 0 {
-		fmt.Fprintln(os.Stdout, "(learning inbox empty)")
+		printLearningList(os.Stdout, asJSON, nil)
 		return nil
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].mt.After(items[j].mt) })
+	cands := make([]learningCandidate, 0, len(items))
 	for _, it := range items {
 		layer, source := candidateFrontmatter(filepath.Join(absDir, it.path))
-		line := "  " + it.path
-		if layer != "" {
-			line += "  → " + layer
-		}
-		if source != "" {
-			line += "  (" + source + ")"
-		}
-		fmt.Fprintln(os.Stdout, line)
+		cands = append(cands, learningCandidate{Path: it.path, Layer: layer, Source: source})
 	}
+	printLearningList(os.Stdout, asJSON, cands)
 	return nil
+}
+
+// printLearningList renders the inbox: one line per candidate, or JSON
+// with `--json`. An empty inbox prints "(learning inbox empty)" in text
+// mode and `[]` in JSON mode.
+func printLearningList(w io.Writer, asJSON bool, cands []learningCandidate) {
+	if asJSON {
+		if cands == nil {
+			cands = []learningCandidate{}
+		}
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(cands)
+		return
+	}
+	if len(cands) == 0 {
+		fmt.Fprintln(w, "(learning inbox empty)")
+		return
+	}
+	for _, c := range cands {
+		line := "  " + c.Path
+		if c.Layer != "" {
+			line += "  → " + c.Layer
+		}
+		if c.Source != "" {
+			line += "  (" + c.Source + ")"
+		}
+		fmt.Fprintln(w, line)
+	}
+}
+
+// printLearningListUsage prints the command's help.
+func printLearningListUsage(w io.Writer) {
+	fmt.Fprint(w, `keystone learning list [--json] [--dir D]
+
+List the learning inbox candidates, newest first, with their proposed
+layers (promotion is synthesize's judgment, not a command).
+
+  --json    print the candidates as a JSON array (path, layer, source)
+  --dir D   the project directory (default: current directory)
+`)
 }
 
 // candidateFrontmatter plucks proposed-layer and source from a
