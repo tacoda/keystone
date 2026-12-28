@@ -1,0 +1,14 @@
+baseURL = "https://keystone.tacoda.dev/"
+title = "Keystone — the charter framework"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT"]
+disableHugoGeneratorInject = true
+
+[module]
+  [[module.imports]]
+    path = "github.com/tacoda/tacoda-hugo-theme"
+
+[params]
+  style = "plexus"
+
+[security]
+  allowContent = ['^text/html$']

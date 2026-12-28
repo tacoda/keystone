@@ -10,3 +10,6 @@
 
 # Web dashboard per-session audit log (created at runtime by `keystone web serve`).
 .keystone/state/audit/
+# Hugo build output
+/public/
+.hugo_build.lock

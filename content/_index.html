@@ -1,0 +1,214 @@
+---
+title: "Keystone"
+seo_title: "Keystone — the charter framework. Manage your coding agents' context in one place."
+description: "Keystone is the charter framework — the framework for managing context. The charter (the codified context of your repo) lives in one place, .agents/, and every agent queries it via CLI, MCP, or dashboard. Agent-agnostic, team-friendly, and dynamic: it learns, prunes, and relocates context so agent output improves."
+og_type: "website"
+social_title: "Keystone — the charter framework. One charter, every agent, a context that keeps improving."
+social_description: "The charter lives in .agents/ and is indexed at .keystone/INDEX.json. Any agent queries it via CLI or MCP; the dashboard shows drift and the learning flywheels. Teams share it via policies."
+twitter_description: "The charter lives in .agents/ and is indexed at .keystone/INDEX.json. Any agent queries it via CLI or MCP; the dashboard shows drift and the learning flywheels. Teams share it via policies."
+twitter_card: "summary_large_image"
+social_image: "https://keystone.tacoda.dev/keystone_logo.png"
+favicon: "keystone_logo.png"
+favicon_type: "image/png"
+styles:
+  - "plexus/landing.css"
+---
+<button class="menu-toggle" aria-label="Toggle navigation">☰ Menu</button>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="brand-logo-wrap"><img src="keystone_logo.png" alt="Keystone" class="brand-logo" width="512" height="512"></span>
+        <h1>Keystone</h1>
+      </div>
+      <p>the charter framework</p>
+      <p>v6.0.0</p>
+    </div>
+
+    <nav>
+      <div class="nav-group">
+        <span class="nav-label">Overview</span>
+        <a class="nav-link" href="#problem">The problem</a>
+        <a class="nav-link" href="#what">What it does</a>
+        <a class="nav-link" href="#install">Get started</a>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Elsewhere</span>
+        <a class="nav-link" href="guide.html">Guide</a>
+        <a class="nav-link" href="docs.html">Reference</a>
+        <a class="nav-link" href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub <span class="ext">↗</span></a>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a href="guide.html">Guide ↗</a>
+      <a href="docs.html">Reference ↗</a>
+      <a href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://github.com/tacoda/keystone/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog ↗</a>
+    </div>
+  </aside>
+
+<main class="content">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">The charter framework — context management for coding agents</div>
+      <h1>One charter. Every agent. A context that <span class="hero-any">keeps improving</span>.</h1>
+      <p class="lede">
+        The <strong>charter</strong> — the codified context of your repository — lives in one
+        place, <code>.agents/</code>, indexed at <code>.keystone/INDEX.json</code>. It is the
+        first level of the <strong>habitat</strong> your agent works in: keystone manages the
+        context; it never runs the agent.
+      </p>
+      <div class="hero-cta">
+        <a class="cta-btn cta-primary" href="#install" style="background:var(--accent);color:var(--bg);border:1px solid var(--accent);">Install Keystone</a>
+        <a class="cta-btn cta-secondary" href="guide.html">Read the guide</a>
+      </div>
+      <div class="hero-meta">
+        <span>Open source · MIT</span>
+        <span>Go CLI + MCP + dashboard</span>
+        <span>v6.0.0</span>
+      </div>
+    </div>
+
+    <div class="hero-term">
+      <div class="term">
+        <div class="term-bar">
+          <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+          <span class="tlabel">~/your-repo · keystone</span>
+        </div>
+        <div class="term-body">
+          <div><span class="pr">$</span> brew install tacoda/tap/keystone</div>
+          <div><span class="pr">$</span> keystone init</div>
+          <div><span class="ok">✓</span> <span class="dim">wrote</span> .agents/ <span class="dim">+</span> .keystone/ <span class="dim">+</span> AGENTS.md</div>
+          <div><span class="pr">$</span> keystone charter query "add a migration"</div>
+          <div><span class="pr">$</span> keystone mcp install --agent claude-code</div>
+          <div><span class="pr">$</span> keystone web serve</div>
+          <div class="dim"># one charter — CLI, MCP, dashboard, every agent</div>
+          <div><span class="pr">$</span> <span id="elapsed">3</span>s <span class="dim">·</span> <span id="spark">✦</span> on-rails<span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <div class="section-label" id="problem">The problem</div>
+  <div class="definition">
+    <p>
+      Your standards for coding agents live in <code>CLAUDE.md</code>,
+      <code>.cursorrules</code>, Copilot instructions, and whatever the next agent reads.
+      Those copies <strong>drift apart</strong>. Everything in a root file loads into every
+      session, relevant or not. And a check you wrote as a hook blocks the agent on one host
+      and does nothing on the next.
+    </p>
+    <p>
+      Keystone keeps the charter in one indexed place under <code>.agents/</code> (plus the
+      repo docs you adopt with <code>charter.roots</code>). Agents query it on demand through
+      the CLI or MCP; people browse it in the dashboard. Nothing loads eagerly but the index.
+    </p>
+  </div>
+
+  <!-- ============ WHAT IT DOES ============ -->
+  <div class="section-label" id="what">What it does</div>
+
+  <div class="install-method">
+    <h3>Agent-agnostic</h3>
+    <p>Claude Code, Cursor, Copilot, Codex, opencode, Continue, Cline, Goose, Pi, and Aider all
+    read the same charter — through the CLI (<code>keystone charter query</code>), the MCP
+    server (<code>keystone_charter_query</code>), or the dashboard (<code>keystone web
+    serve</code>). Host-native files are an opt-in compat layer via
+    <code>keystone target add</code>.</p>
+  </div>
+
+  <div class="install-method">
+    <h3>Easy to manage — especially for teams</h3>
+    <p>The context stays in one manageable place regardless of which host each developer
+    prefers. At the team level, a <strong>policy</strong> is the plugin: vendor a versioned
+    bundle once (<code>keystone policy add org/charter@v2</code>) and every adopting repo gets
+    its rules, references, corpus, skills, and hooks through the cascade.</p>
+  </div>
+
+  <div class="install-method">
+    <h3>The charter is dynamic</h3>
+    <p>Keystone keeps the context honest and improving: <code>keystone drift</code> names stale
+    primitives; <code>keystone learn</code> → <code>synthesize</code> promotes accepted findings
+    into rules; <code>keystone audit</code> reports pruning candidates; and
+    <code>keystone charter move / promote / demote</code> relocates context to the layer where it
+    belongs (a rule that is really a check becomes a hook). All of it is on the CLI and MCP, so
+    scripts and agents drive it too.</p>
+  </div>
+
+  <div class="install-method">
+    <h3>Your agent's habitat, level one</h3>
+    <p>Keystone is not a harness — it never runs the model or acts as an engine. It manages the
+    codified context (rules, references, corpus, hooks, permissions, evals, skills, commands,
+    agents, documents) that whatever harness you run reads. What must execute deterministically
+    belongs to hosts and CI, which the charter can name but never replace.</p>
+  </div>
+
+  <!-- ============ INSTALL ============ -->
+  <div class="section-label" id="install">Get started</div>
+  <div class="install-method">
+    <h3>Install, init, query</h3>
+    <p>One Homebrew tap, one init, then ask the charter what applies to the task at hand.</p>
+  </div>
+  <pre class="code"><span class="prompt">$ </span>brew install tacoda/tap/keystone     <span class="comment"># or grab a release binary</span>
+<span class="prompt">$ </span>keystone init                        <span class="comment"># writes .agents/, .keystone/, keystone.json, AGENTS.md</span>
+<span class="prompt">$ </span>keystone charter query cmd/...       <span class="comment"># what context applies here?</span>
+<span class="prompt">$ </span>keystone mcp install --agent claude-code   <span class="comment"># same reads over MCP</span>
+<span class="prompt">$ </span>keystone web serve                   <span class="comment"># dashboard: primitives, drift, flywheels</span></pre>
+
+  <div class="cta-card alt">
+    <div class="cta-headline">Start here</div>
+    <div class="cta-body">
+      The guide takes you from install to a working charter. The reference covers the ten
+      kinds, every command, and what each host supports.
+    </div>
+    <div class="cta-buttons">
+      <a class="cta-btn cta-primary" href="guide.html">The guide →</a>
+      <a class="cta-btn cta-secondary" href="docs.html">Reference →</a>
+      <a class="cta-btn cta-secondary" href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+
+  <footer class="page-foot">
+    <span>Keystone, the charter framework · MIT License</span>
+    <span class="built">You write the charter; the harness you run applies it.</span>
+  </footer>
+
+</main>
+
+</div>
+
+<script>
+  // ---------- Mobile nav toggle ----------
+  (function(){
+    var t = document.querySelector('.menu-toggle');
+    var s = document.getElementById('sidebar');
+    if (t && s) { t.addEventListener('click', function(){ s.classList.toggle('open'); }); }
+  })();
+
+  // ---------- Terminal hero animation ----------
+  // Decorative loops for the hero terminal: a rotating spark glyph and an
+  // elapsed-seconds counter. No SPA router on the landing — single page.
+  (function(){
+    var sp = document.getElementById('spark');
+    var el = document.getElementById('elapsed');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (sp && !reduce) {
+      var sparks = ['✶','✳','✺','✸','✦'], si = 0;
+      setInterval(function(){ si = (si + 1) % sparks.length; sp.textContent = sparks[si]; }, 240);
+    }
+
+    if (el && !reduce) {
+      var t = 3;
+      setInterval(function(){ t = (t + 1) % 60; el.textContent = t; }, 1000);
+    }
+  })();
+</script>
+
