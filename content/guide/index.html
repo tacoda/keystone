@@ -1,0 +1,969 @@
+---
+title: "Keystone Guide"
+seo_title: "Keystone Guide: get started with the charter framework — context management"
+description: "A hands-on walkthrough for Keystone 6.0, the charter framework. Install, run keystone init, write your first rule and hook, and project them to every host."
+og_type: "website"
+social_title: "Keystone Guide: get started with the charter framework — context management"
+social_description: "A hands-on walkthrough for Keystone 6.0, the charter framework. Install, run keystone init, write your first rule and hook, and project them to every host."
+twitter_description: "A hands-on walkthrough for Keystone 6.0, the charter framework. Install, run keystone init, write your first rule and hook, and project them to every host."
+twitter_card: "summary_large_image"
+social_image: "https://keystone.tacoda.dev/keystone_logo.png"
+voice_register: "informational"
+voice_english: "ste"
+favicon: "keystone_logo.png"
+favicon_type: "image/png"
+url: "/guide.html"
+styles:
+  - "plexus/guide.css"
+---
+<button class="menu-toggle" aria-label="Toggle navigation">☰ Menu</button>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="brand-logo-wrap"><img src="keystone_logo.png" alt="Keystone" class="brand-logo" width="512" height="512"></span>
+        <h1>Keystone</h1>
+      </div>
+      <p>the charter framework — context management</p>
+      <p>guide · v6.0.0</p>
+    </div>
+
+    <nav>
+      <div class="nav-group">
+        <span class="nav-label">Getting started</span>
+        <a class="nav-link" href="#introduction">1 · Introduction</a>
+        <a class="nav-link" href="#install">2 · Install</a>
+        <a class="nav-link" href="#first-charter">3 · Your first charter</a>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Writing the charter</span>
+        <a class="nav-link" href="#first-rule">4 · Your first rule</a>
+        <a class="nav-link" href="#project">5 · Project to your hosts</a>
+        <a class="nav-link" href="#first-hook">6 · Your first hook</a>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Operating</span>
+        <a class="nav-link" href="#allocate">7 · Bring an existing setup</a>
+        <a class="nav-link" href="#budget">8 · Check the context budget</a>
+        <a class="nav-link" href="#next-steps">9 · Next steps</a>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Elsewhere</span>
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="docs.html">Reference</a>
+        <a class="nav-link" href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub <span class="ext">↗</span></a>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a href="index.html">Home ↗</a>
+      <a href="docs.html">Reference ↗</a>
+      <a href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://github.com/tacoda/keystone/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog ↗</a>
+    </div>
+  </aside>
+
+  <main class="content">
+
+  <!-- ===================== 1 · INTRODUCTION ===================== -->
+  <section id="introduction" class="page" data-title="Introduction">
+    <div class="page-head">
+      <div class="crumb">Guide · Keystone v6.0.0</div>
+      <h1>Get started with <em class="hero-any">Keystone</em>.</h1>
+      <p class="tagline">
+        Keystone keeps the standards for your coding agents in one folder, <code>.agents/</code>,
+        and delivers them to every agent you use. This guide takes you from install to a charter
+        with one rule and one hook. Work through it in order, because each step uses the last one.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>What Keystone does</h2>
+      <p>
+        You write your standards once, as plain Markdown files in <code>.agents/</code>. Then
+        <code>keystone project</code> writes them into each host's own format. The hosts are Claude
+        Code, Cursor, Copilot, Codex, opencode, Continue, Cline, Goose, Pi, and Aider. Where a host
+        can't enforce something, Keystone tells you, and it tells the agent too.
+      </p>
+      <p>
+        That set of standards is a <strong>charter</strong>. Keystone keeps its own state, such as
+        the index and the lockfile, in <code>.keystone/</code>. You edit <code>.agents/</code>, and
+        you never edit <code>.keystone/</code> by hand.
+      </p>
+
+      <h2>What you'll have at the end</h2>
+      <ul>
+        <li>Keystone installed, and a charter in your repo.</li>
+        <li>One rule that applies only to the files it names, with its reasoning one hop away.</li>
+        <li>One hook that blocks the agent when a check fails.</li>
+        <li>Both delivered to your host by <code>keystone project</code>.</li>
+      </ul>
+
+      <h2>Harness vs. charter</h2>
+      <p>
+        A <strong>harness</strong> runs the model: the coding agent, the orchestrator, the runner.
+        A <strong>charter</strong> is the set of standards that constrains that harness. Keystone
+        manages the charter, so it isn't a harness. Swap agents, and the charter stays.
+      </p>
+    </div>
+
+    <div class="section-label">The three surfaces</div>
+    <div class="action-grid three">
+      <div class="action">
+        <span class="action-tag">authoring</span>
+        <h3>CLI</h3>
+        <p>The <code>keystone</code> binary scaffolds, indexes, projects, and verifies the charter.</p>
+      </div>
+      <div class="action">
+        <span class="action-tag">dispatch</span>
+        <h3>MCP server</h3>
+        <p>Serves the same charter to your agent as MCP tools, and your host starts it.</p>
+      </div>
+      <div class="action">
+        <span class="action-tag">observe</span>
+        <h3>Dashboard</h3>
+        <p>A local view at <code>http://localhost:4773</code> for coverage, the budget, signals, and evals.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Remember</strong> An agent can read the charter with none of these tools, because it's
+      plain files. Hooks are the one exception: each host bridge calls the <code>keystone</code>
+      binary on your <code>PATH</code>.
+    </div>
+
+    <div class="callout">
+      <strong>Coming from 4.x?</strong> Run <code>keystone migrate up</code>, then install the 6.0
+      binary before your hooks run again. The 4.x names still parse, and
+      <code>keystone lint --fix</code> rewrites them. See the <a href="docs.html">reference</a> for
+      the map from each old name to its new one.
+    </div>
+
+    <div class="page-foot">
+      <span><a href="index.html">← Home</a></span>
+      <span><a href="#install">Next: Install →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 2 · INSTALL ===================== -->
+  <section id="install" class="page" data-title="Install">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 2</div>
+      <h1>Install Keystone</h1>
+      <p class="tagline">
+        Install the binary, run <code>keystone init</code> in your repo, and connect your agent to
+        the MCP server. That's three commands.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>1. Install the binary</h2>
+      <p>Install it from the Homebrew tap, or download a release binary from GitHub:</p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> brew install tacoda/tap/keystone</pre>
+
+    <section class="hero-term">
+      <div class="term">
+        <div class="term-bar">
+          <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+          <span class="tlabel">~/my-project</span>
+        </div>
+        <div class="term-body">
+          <span class="pr">$</span> keystone init --agent claude-code<br>
+          <span class="ar">▸</span> installing charter to .agents<br>
+          <span class="ar">▸</span> installing keystone state to .keystone<br>
+          <span class="dim">  wrote:</span> .keystone/INDEX.json (81 primitive(s))<br>
+          <span class="dim">  wrote:</span> AGENTS.md<br>
+          <span class="dim">  wrote:</span> CLAUDE.md<br>
+          <span class="ok">✓</span> charter installed for claude-code.<br>
+          <span class="ar">▶</span> <span class="dim">Next:</span> run the <span class="ok">/keystone:bootstrap</span> skill in claude-code.<br>
+          <span class="pr">$</span> keystone mcp install --agent claude-code<br>
+          <span class="ok">✓</span> wrote .mcp.json<br>
+          <span class="pr">$</span> claude<br>
+          <span class="dim">&gt;</span> <span class="ok">/keystone-bootstrap</span><br>
+          <span class="ar" id="spark">✶</span> <span class="dim">Thinking… (<span id="elapsed">3</span>s · esc to interrupt)</span><span class="cursor"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="prose">
+      <h2>2. Run <code>keystone init</code></h2>
+      <p>
+        Run <code>keystone init</code> from the root of your repo. Pass <code>--agent</code> to name
+        your host. Without the flag, init asks you to pick one in a terminal:
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone init                     <span class="comment"># asks you to pick your agent</span>
+<span class="prompt">$</span> keystone init --agent claude-code  <span class="comment"># no questions</span></pre>
+
+    <div class="prose">
+      <p>
+        Pass one of these host names to <code>--agent</code>:
+      </p>
+    </div>
+
+    <pre class="code">claude-code  codex  cursor  github-copilot  opencode
+continue  cline  goose  pi  aider  generic</pre>
+
+    <div class="prose">
+      <p>
+        Init writes <code>.agents/</code>, <code>.keystone/</code>, <code>keystone.json</code>, and
+        <code>AGENTS.md</code>, and then it projects your host. It skips every file that already
+        exists. If you want it to replace Keystone's own files, pass <code>--overwrite</code>.
+      </p>
+      <p>
+        Init ends with a next step: run the <code>keystone-bootstrap</code> skill in your agent.
+        That skill reads your codebase, detects the stack, and fills
+        <code>.agents/references/state/CODEBASE_STATE.md</code>.
+      </p>
+
+      <h2>3. Connect your agent to the MCP server</h2>
+      <p>
+        This command writes the host's MCP config, and the host starts the server on its next
+        session:
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone mcp install --agent claude-code   <span class="comment"># writes .mcp.json</span>
+<span class="comment"># cursor → .cursor/mcp.json · codex → .codex/mcp.json · opencode → opencode.json</span></pre>
+
+    <div class="callout">
+      <strong>Optional</strong> Run <code>keystone web serve</code> to open the local dashboard at
+      <code>http://localhost:4773</code>. You don't need it to follow this guide.
+    </div>
+
+    <div class="page-foot">
+      <span><a href="#introduction">← Introduction</a></span>
+      <span><a href="#first-charter">Next: Your first charter →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 3 · FIRST CHARTER ===================== -->
+  <section id="first-charter" class="page" data-title="Your first charter">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 3</div>
+      <h1>Your first charter</h1>
+      <p class="tagline">
+        Look at what init gave you: two folders, ten kinds of primitive, and one entry file that
+        every host reads.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>Two folders</h2>
+      <p>
+        <code>.agents/</code> holds the sources you edit. <code>.keystone/</code> holds Keystone's
+        state. Here's the shape after init:
+      </p>
+    </div>
+
+    <div class="tree">
+      <div class="tree-line"><span class="tree-dir">.agents/</span></div>
+      <div class="tree-line"><span class="tree-structure">├─</span> <span class="tree-dir">rules/</span><span class="tree-annotation ann-1">directives the agent follows</span></div>
+      <div class="tree-line"><span class="tree-structure">├─</span> <span class="tree-dir">references/</span><span class="tree-annotation ann-2">the reasoning behind each rule</span></div>
+      <div class="tree-line"><span class="tree-structure">├─</span> <span class="tree-dir">hooks/</span><span class="tree-annotation ann-3">checks that run on an event</span></div>
+      <div class="tree-line"><span class="tree-structure">├─</span> <span class="tree-dir">skills/</span><span class="tree-annotation ann-4">Agent Skills, including the keystone-* lifecycle skills</span></div>
+      <div class="tree-line"><span class="tree-structure">└─</span> <span class="tree-dir">agents/</span> <span class="tree-file">commands/</span> <span class="tree-file">evals/</span><span class="tree-annotation ann-5">agents, commands, and evals</span></div>
+      <div class="tree-line"><span class="tree-dir">.keystone/</span></div>
+      <div class="tree-line"><span class="tree-structure">├─</span> <span class="tree-file">INDEX.json</span> <span class="tree-file">INDEX.lite.json</span><span class="tree-annotation ann-1">the descriptor index, read first</span></div>
+      <div class="tree-line"><span class="tree-structure">├─</span> <span class="tree-file">lockfile.json</span><span class="tree-annotation ann-2">every file Keystone wrote</span></div>
+      <div class="tree-line"><span class="tree-structure">└─</span> <span class="tree-dir">learning/</span><span class="tree-annotation ann-default">the learning inbox</span></div>
+    </div>
+
+    <div class="prose">
+      <p>
+        <code>keystone.json</code> stays at the repo root. It lists your hosts under
+        <code>adapters</code> and your vendored policies under <code>policies</code>:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment">// keystone.json</span>
+{
+  "version": "2",
+  "policies": [],
+  "adapters": [
+    "claude-code"
+  ]
+}</pre>
+
+    <div class="prose">
+      <h2>Two categories, ten kinds</h2>
+      <p>
+        Every file in <code>.agents/</code> is a primitive of one of ten kinds.
+        <strong>Constraints</strong> limit, gate, or check what the agent does.
+        <strong>Capabilities</strong> add things the agent can do. Keystone reads the kind from the
+        folder, so you can leave <code>kind:</code> out.
+      </p>
+    </div>
+
+    <div class="layer-header">
+      <span>Kind</span><span>What it is</span><span>Category</span><span>Folder</span>
+    </div>
+    <div class="layers">
+      <div class="layer l1"><div class="layer-cell layer-name">rule</div><div class="layer-cell layer-desc">a directive; applies when a touched file matches its paths:, or everywhere without them</div><div class="layer-cell layer-act">governs</div><div class="layer-cell layer-act">.agents/rules/</div></div>
+      <div class="layer l2"><div class="layer-cell layer-name">reference</div><div class="layer-cell layer-desc">the reasoning behind a rule, opened on demand</div><div class="layer-cell layer-act">governs</div><div class="layer-cell layer-act">.agents/references/</div></div>
+      <div class="layer l3"><div class="layer-cell layer-name">hook</div><div class="layer-cell layer-desc">a check that runs on an event; a non-zero exit blocks</div><div class="layer-cell layer-act">governs</div><div class="layer-cell layer-act">.agents/hooks/</div></div>
+      <div class="layer l4"><div class="layer-cell layer-name">permission</div><div class="layer-cell layer-desc">allow, ask, and deny rules for tools</div><div class="layer-cell layer-act">governs</div><div class="layer-cell layer-act">.agents/permissions/</div></div>
+      <div class="layer l5"><div class="layer-cell layer-name">eval</div><div class="layer-cell layer-desc">a test that the charter changes agent behavior</div><div class="layer-cell layer-act">governs</div><div class="layer-cell layer-act">.agents/evals/</div></div>
+      <div class="layer l1"><div class="layer-cell layer-name">skill</div><div class="layer-cell layer-desc">an Agent Skills SKILL.md; activates when its description matches the task</div><div class="layer-cell layer-act">extends</div><div class="layer-cell layer-act">.agents/skills/</div></div>
+      <div class="layer l2"><div class="layer-cell layer-name">command</div><div class="layer-cell layer-desc">a unit of work the user asks for by name</div><div class="layer-cell layer-act">extends</div><div class="layer-cell layer-act">.agents/commands/</div></div>
+      <div class="layer l3"><div class="layer-cell layer-name">agent</div><div class="layer-cell layer-desc">a role the agent delegates to</div><div class="layer-cell layer-act">extends</div><div class="layer-cell layer-act">.agents/agents/</div></div>
+      <div class="layer l4"><div class="layer-cell layer-name">tool</div><div class="layer-cell layer-desc">a callable you write: over MCP, as a command, or as a host plugin</div><div class="layer-cell layer-act">extends</div><div class="layer-cell layer-act">.agents/tools/</div></div>
+      <div class="layer l5"><div class="layer-cell layer-name">document</div><div class="layer-cell layer-desc">a template for governed output, such as a plan or an ADR</div><div class="layer-cell layer-act">extends</div><div class="layer-cell layer-act">.agents/documents/</div></div>
+    </div>
+
+    <div class="prose">
+      <p>
+        This guide covers the two kinds you'll write first: a rule and a hook. Read the
+        <a href="docs.html">reference</a> for the other eight.
+      </p>
+
+      <h2><code>AGENTS.md</code>, the entry file</h2>
+      <p>
+        <code>AGENTS.md</code> is the file every host reads first. Keystone writes a managed block
+        into it, between <code>&lt;!-- keystone:start --&gt;</code> and
+        <code>&lt;!-- keystone:end --&gt;</code>. The block holds the orientation, the iron laws,
+        the rules that apply everywhere, and one line per host. Keystone rewrites only that block,
+        so your own text around it stays.
+      </p>
+      <p>
+        <code>CLAUDE.md</code> gets a block that imports <code>AGENTS.md</code>:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment">&lt;!-- keystone:start --&gt;</span>
+@AGENTS.md
+
+Read [`AGENTS.md`](AGENTS.md) before anything else in this repo: it carries the iron laws and how the charter activates. The import above loads it.
+<span class="comment">&lt;!-- keystone:end --&gt;</span></pre>
+
+    <div class="page-foot">
+      <span><a href="#install">← Install</a></span>
+      <span><a href="#first-rule">Next: Your first rule →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 4 · FIRST RULE ===================== -->
+  <section id="first-rule" class="page" data-title="Your first rule">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 4</div>
+      <h1>Your first rule</h1>
+      <p class="tagline">
+        A rule is a directive the agent follows. Write one that applies only to your migration
+        files, and put its reasoning in a paired reference.
+      </p>
+    </div>
+
+    <div class="prose">
+      <p>
+        Say your repo has a Rails backend, and you want migrations to stay small and reversible.
+        Scaffold a rule with <code>keystone new rule &lt;topic&gt;/&lt;name&gt;</code>:
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone new rule rails/migrations
+  wrote: .agents/rules/rails/migrations.md
+  wrote: .agents/references/rails/migrations.md</pre>
+
+    <div class="prose">
+      <p>
+        The generator writes two files: the rule and its paired reference. The rule's
+        <code>corpus:</code> field already points to the reference. Open the rule, and replace the
+        placeholders:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment"># .agents/rules/rails/migrations.md</span>
+<span class="kw">---</span>
+kind: rule
+id: rails/migrations
+description: Migrations are small and reversible.
+paths:
+  - "db/migrate/**"
+corpus:
+  - rails/migrations
+<span class="kw">---</span>
+
+# Migrations
+
+## Rules
+
+- Keep each migration reversible and scoped to one change.
+- Never mix a schema change and a data backfill in one migration.
+
+For reasoning, see [`references/rails/migrations.md`](../../references/rails/migrations.md).</pre>
+
+    <div class="prose">
+      <h2>Scope it with <code>paths:</code></h2>
+      <p>
+        <code>paths:</code> is a list of globs. The rule applies when a file the agent touches
+        matches one of them, and <code>**</code> matches any number of folders. A rule without
+        <code>paths:</code> applies everywhere.
+      </p>
+      <p>
+        <code>paths:</code> only narrows where a rule applies. It can't make a rule apply in more
+        places. If no pattern matches a real file, the rule never applies, so check each pattern
+        against your tree.
+      </p>
+
+      <h2>Put the reasoning in the reference</h2>
+      <p>
+        The rule says what to do, and the reference says why. The agent opens a reference only
+        when the rule's body isn't enough, so the rule can stay short. Edit the reference that the
+        generator wrote:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment"># .agents/references/rails/migrations.md</span>
+<span class="kw">---</span>
+kind: reference
+id: rails/migrations
+description: Why migrations stay small and reversible.
+<span class="kw">---</span>
+
+# Why migrations stay small
+
+An irreversible migration can't be rolled back cleanly in an
+incident. A migration that mixes a schema change and a backfill
+locks tables for the duration of the backfill.</pre>
+
+    <div class="callout">
+      <strong>Tip</strong> Host shims copy only these sections from a rule body:
+      <code>Iron law</code>, <code>Iron laws</code>, <code>Golden rule</code>,
+      <code>Golden rules</code>, <code>Rules</code>, and <code>Anti-patterns</code>. Put your
+      directives under one of them.
+    </div>
+
+    <div class="page-foot">
+      <span><a href="#first-charter">← Your first charter</a></span>
+      <span><a href="#project">Next: Project to your hosts →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 5 · PROJECT ===================== -->
+  <section id="project" class="page" data-title="Project to your hosts">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 5</div>
+      <h1>Project to your hosts</h1>
+      <p class="tagline">
+        <code>keystone project</code> delivers <code>.agents/</code> to every host in
+        <code>keystone.json</code>. Run it after you add, move, or delete a primitive.
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone index &amp;&amp; keystone project
+<span class="ok">✓</span> keystone index — wrote .keystone/INDEX.json (83 primitive(s) across 5 kind(s))
+<span class="ok">✓</span> keystone index — wrote .keystone/INDEX.lite.json (lite descriptor)
+  wrote: .claude/rules/rails-migrations.md
+<span class="ok">✓</span> keystone project — 1 written, 46 unchanged, 0 pruned</pre>
+
+    <div class="prose">
+      <p>
+        <code>keystone index</code> rebuilds the descriptor index. <code>keystone project</code>
+        then writes each host's files. On Claude Code, your rule becomes a shim in
+        <code>.claude/rules/</code>. The shim keeps your <code>paths:</code> and copies the
+        <code>## Rules</code> section:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment"># .claude/rules/rails-migrations.md</span>
+<span class="kw">---</span>
+description: Migrations are small and reversible.
+paths:
+  - "db/migrate/**"
+source: .agents/rules/rails/migrations.md
+generated_by: keystone-project
+<span class="kw">---</span>
+
+# Migrations
+
+Full rule: `.agents/rules/rails/migrations.md` (read on demand).
+
+## Rules
+
+- Keep each migration reversible and scoped to one change.
+- Never mix a schema change and a data backfill in one migration.</pre>
+
+    <div class="prose">
+      <h2>How each host gets a primitive</h2>
+      <p>Keystone picks the cheapest method that each host supports:</p>
+      <ul>
+        <li><strong>Native.</strong> The host already reads the path. Codex and opencode read
+          <code>.agents/skills/</code>.</li>
+        <li><strong>Link.</strong> The host reads the same format at another path. Claude Code
+          gets a symlink per skill in <code>.claude/skills/</code>.</li>
+        <li><strong>Shim.</strong> The host needs a different format. Cursor gets
+          <code>.mdc</code> rules, and Copilot gets <code>.instructions.md</code> files.</li>
+        <li><strong>Index.</strong> The host has no slot for the kind. <code>AGENTS.md</code> lists
+          it, and the agent opens it from <code>.agents/</code> when it applies.</li>
+      </ul>
+      <p>
+        A rule without <code>paths:</code> goes into the <code>AGENTS.md</code> block as one line,
+        with its path and description. The agent opens the body when it applies.
+      </p>
+
+      <h2>Add a host</h2>
+      <p>
+        To add a host, add its name to <code>adapters</code> in <code>keystone.json</code>. Then
+        run <code>keystone project</code> again:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment">// keystone.json</span>
+{
+  "version": "2",
+  "policies": [],
+  "adapters": [
+    "claude-code",
+    "cursor"
+  ]
+}</pre>
+
+    <div class="prose">
+      <p>
+        For an agent that Keystone has no profile for, run
+        <code>keystone new adapter &lt;name&gt;</code>. It writes
+        <code>.agents/hosts/&lt;name&gt;.json</code>, which sets one method per kind.
+      </p>
+      <p>
+        Keystone records every file it writes in <code>.keystone/lockfile.json</code>. It never
+        replaces a file that it didn't write.
+      </p>
+    </div>
+
+    <div class="callout">
+      <strong>Tip</strong> <code>keystone watch</code> re-indexes and re-projects on every save
+      under <code>.agents/</code>. Keep it open in a side terminal while you write.
+    </div>
+
+    <div class="page-foot">
+      <span><a href="#first-rule">← Your first rule</a></span>
+      <span><a href="#first-hook">Next: Your first hook →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 6 · FIRST HOOK ===================== -->
+  <section id="first-hook" class="page" data-title="Your first hook">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 6</div>
+      <h1>Your first hook</h1>
+      <p class="tagline">
+        A rule is text, so the agent can ignore it. A hook is a check, and on a host with a hook
+        bridge, a failing check blocks the agent. Write one that runs your tests when the agent
+        finishes its turn.
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone new hook tests
+  wrote: .agents/hooks/tests.md</pre>
+
+    <div class="prose">
+      <p>
+        The generator writes <code>mode: computational</code>, <code>event: Stop</code>, and a
+        placeholder <code>run: "true"</code>. Replace the placeholder, because it always passes:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment"># .agents/hooks/tests.md</span>
+<span class="kw">---</span>
+kind: hook
+id: tests
+description: Block the turn when the test suite fails.
+mode: computational
+event: Stop
+run: bin/rails test
+<span class="kw">---</span>
+
+# tests
+
+A non-zero exit means a test failed. Read the failure and fix it before you claim done.</pre>
+
+    <div class="prose">
+      <h2><code>event:</code> and <code>run:</code></h2>
+      <p>
+        <code>event:</code> names when the hook fires. <code>run:</code> is the shell command. If
+        the command exits non-zero, the hook blocks. Without <code>event:</code>, the hook never
+        fires.
+      </p>
+
+      <h2>Host events and signals</h2>
+      <p>An <code>event:</code> value is one of two things:</p>
+      <ul>
+        <li><strong>A host event</strong> is one the host fires, such as <code>Stop</code>. The
+          full set is <code>PreToolUse</code>, <code>PostToolUse</code>,
+          <code>UserPromptSubmit</code>, <code>Notification</code>, <code>Stop</code>,
+          <code>SubagentStop</code>, <code>PreCompact</code>, <code>SessionStart</code>, and
+          <code>SessionEnd</code>.</li>
+        <li><strong>A signal</strong> is any other name. Keystone fires <code>pre-verify</code> and
+          <code>post-verify</code> around <code>keystone verify</code>, and you fire any signal with
+          <code>keystone signal fire &lt;name&gt;</code>. A signal never reaches the host.</li>
+      </ul>
+      <p>
+        <code>keystone signal list</code> shows the built-in signals and the ones that
+        <code>keystone.json</code> declares under <code>signals</code>.
+      </p>
+
+      <h2>Bridges fail closed</h2>
+      <p>
+        Run <code>keystone index &amp;&amp; keystone project</code> again. Keystone writes one
+        bridge per host event. On Claude Code, the bridge goes into
+        <code>.claude/settings.json</code>, next to your own hooks:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment">// .claude/settings.json (hooks.Stop)</span>
+"command": "keystone hook fire Stop --host claude-code || exit 2"</pre>
+
+    <div class="prose">
+      <p>
+        When the host fires the event, the bridge runs every hook with that <code>event:</code>
+        in parallel. If any command exits non-zero, the bridge exits 2, and the host treats that
+        as a block. A missing binary or a bad flag also exits 2, so the bridge fails closed.
+      </p>
+      <p>
+        Fire the event yourself to see a block. In this example repo, <code>bin/rails</code>
+        doesn't exist yet, so the hook fails:
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone hook fire Stop --host claude-code
+✗ hook tests: exit status 127
+bash: bin/rails: No such file or directory
+keystone: hook fire Stop: 1 hook(s) failed
+<span class="prompt">$</span> echo $?
+2</pre>
+
+    <div class="prose">
+      <p>
+        On a host event, a command that runs past 50 seconds also counts as a failure. A hook has
+        no matcher of its own, so a <code>PreToolUse</code> hook runs before every tool call.
+      </p>
+    </div>
+
+    <div class="callout">
+      <strong>Where hooks block</strong> Claude Code, Cursor, Copilot, Codex, and opencode get a
+      bridge. I've run the block on Claude Code. For the other four, it's what each host's hook
+      docs specify. Every other host gets no bridge: <code>keystone project</code> reports the gap,
+      and <code>AGENTS.md</code> tells the agent to run the checks itself.
+    </div>
+
+    <div class="prose">
+      <p>
+        A hook can also be inferential: the body is a review prompt, and <code>returns:</code> sets
+        the verdict the agent must fill. The <a href="docs.html">reference</a> covers that mode
+        and the per-host details.
+      </p>
+    </div>
+
+    <div class="page-foot">
+      <span><a href="#project">← Project to your hosts</a></span>
+      <span><a href="#allocate">Next: Bring an existing setup →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 7 · ALLOCATE ===================== -->
+  <section id="allocate" class="page" data-title="Bring an existing setup">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 7</div>
+      <h1>Bring an existing setup</h1>
+      <p class="tagline">
+        Already have a <code>CLAUDE.md</code>, Cursor rules, or Copilot instructions?
+        <code>keystone allocate</code> tells you where each item belongs in <code>.agents/</code>.
+      </p>
+    </div>
+
+    <div class="prose">
+      <p>
+        Allocate reads <code>.claude/</code>, <code>.cursor/rules</code>,
+        <code>.cursorrules</code>, Copilot instructions, <code>.clinerules</code>,
+        <code>.windsurfrules</code>, <code>.continue/</code>, and <code>.opencode/</code>. For each
+        item, it reports the kind and the <code>.agents/</code> path. Here it is on a repo with one
+        Cursor rule:
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone allocate
+keystone allocate — 1 item(s) move into .agents/, 0 stay
+
+  .cursor/rules/go.mdc → rule .agents/rules/go.md
+      globs → paths
+
+Run `keystone allocate --apply` to write these into .agents/ (originals stay in place).</pre>
+
+    <div class="prose">
+      <p>
+        Allocate also splits <code>CLAUDE.md</code>, <code>AGENTS.md</code>,
+        <code>GEMINI.md</code>, and <code>.goosehints</code> into sections. It proposes moving each
+        section that doesn't need to load every session. A section that names file patterns
+        becomes a path-scoped rule, and a numbered procedure becomes a command. Long reasoning
+        becomes a reference, and iron laws stay where they are.
+      </p>
+      <ul>
+        <li><strong><code>keystone allocate</code></strong> writes nothing.</li>
+        <li><strong><code>keystone allocate --apply</code></strong> writes new files under
+          <code>.agents/</code> and changes no original.</li>
+        <li><strong><code>keystone allocate --overwrite</code></strong> hands the originals to
+          Keystone, so the next projection replaces them.</li>
+      </ul>
+    </div>
+
+    <div class="callout">
+      <strong>Tip</strong> Run the report first, and read it. Use <code>--overwrite</code> only
+      when you're ready for Keystone to own those files.
+    </div>
+
+    <div class="page-foot">
+      <span><a href="#first-hook">← Your first hook</a></span>
+      <span><a href="#budget">Next: Check the context budget →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 8 · BUDGET ===================== -->
+  <section id="budget" class="page" data-title="Check the context budget">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 8</div>
+      <h1>Check the context budget</h1>
+      <p class="tagline">
+        Each host loads part of the charter at the start of every session.
+        <code>keystone budget</code> shows how much, per host.
+      </p>
+    </div>
+
+    <pre class="code"><span class="prompt">$</span> keystone budget
+Context budget (word-count estimate; real tokenizers count about 1.35× more)
+
+Always loaded, per host:
+  claude-code       1506
+         788  AGENTS.md (root)
+  <span class="comment">…</span>
+
+On demand (opened when they apply): 21031
+  rule             10371
+  reference         2810
+  skill             6278
+  agent          1572
+  <span class="comment">…</span></pre>
+
+    <div class="prose">
+      <p>
+        The <strong>always loaded</strong> tier is what the host reads at the start of every
+        session. That tier holds root files, rules without <code>paths:</code>, and the name and
+        description of every skill, command, and agent. The <strong>on demand</strong> tier is
+        every body the agent opens when it applies.
+      </p>
+      <p>
+        The numbers are a word-count estimate. Real tokenizers count about 1.35 times more, and the
+        caps use the same estimate. Set caps in <code>keystone.json</code>:
+      </p>
+    </div>
+
+    <pre class="code"><span class="comment">// keystone.json</span>
+"budgets": {
+  "always_loaded": { "max_tokens": 4000 },
+  "reference":     { "max_tokens_per_load": 3000 }
+}</pre>
+
+    <div class="prose">
+      <p>
+        When a cap is exceeded, <code>keystone budget</code> exits non-zero. <code>keystone
+        verify</code> runs the same check, and it names the file and the overage. Pass
+        <code>--json</code> to read the result in CI.
+      </p>
+    </div>
+
+    <div class="page-foot">
+      <span><a href="#allocate">← Bring an existing setup</a></span>
+      <span><a href="#next-steps">Next: Next steps →</a></span>
+    </div>
+  </section>
+
+  <!-- ===================== 9 · NEXT STEPS ===================== -->
+  <section id="next-steps" class="page" data-title="Next steps">
+    <div class="page-head">
+      <div class="crumb">Guide · Step 9</div>
+      <h1>Next steps</h1>
+      <p class="tagline">
+        You've installed Keystone, written a rule and its reference, projected them, and added a
+        hook that blocks. Everything else is in the reference.
+      </p>
+    </div>
+
+    <div class="cta-card alt">
+      <div class="cta-headline">Learn more in the reference</div>
+      <p class="cta-body">
+        Each item below has a full section in the reference, with its frontmatter, its failure
+        modes, and how each host gets it.
+      </p>
+      <ul class="cta-list">
+        <li><span class="il-tag">other kinds</span> Permissions, evals, skills, commands, agents, tools, and documents.</li>
+        <li><span class="il-tag">policies</span> Vendor a charter fragment from another repo with <code>keystone policy add</code>. The project wins by default, and a <code>strict</code> item locks.</li>
+        <li><span class="il-tag">lifecycle</span> The <code>keystone-*</code> skills. Say "run task on &lt;ticket-id&gt;" to start a unit of work.</li>
+        <li><span class="il-tag">hosts</span> The full host matrix, inferential hooks, and custom adapters.</li>
+        <li><span class="il-tag">health</span> <code>keystone verify</code>, <code>keystone charter coverage</code>, and <code>keystone charter conformance</code>.</li>
+        <li><span class="il-tag">upgrade</span> <code>keystone migrate up</code> and the map from each 4.x name to its 6.0 name.</li>
+      </ul>
+      <div class="cta-buttons">
+        <a class="cta-btn cta-primary" href="docs.html">Open the reference →</a>
+      </div>
+    </div>
+
+    <div class="cta-card">
+      <div class="cta-headline">Source, changelog &amp; contributing</div>
+      <p class="cta-body">
+        Keystone is open source under the MIT license. The 6.0.0 changelog lists every change in
+        this release. To contribute, read <code>CONTRIBUTING.md</code> for the local dev loop.
+      </p>
+      <div class="cta-buttons">
+        <a class="cta-btn cta-primary" href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="cta-btn cta-secondary" href="https://github.com/tacoda/keystone/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog ↗</a>
+      </div>
+    </div>
+
+    <div class="section-label">Quick reference</div>
+    <div class="action-grid">
+      <div class="action">
+        <span class="action-tag">set up</span>
+        <h3>keystone init / allocate</h3>
+        <p>Seed <code>.agents/</code> and <code>.keystone/</code>, or report where an existing setup belongs.</p>
+      </div>
+      <div class="action">
+        <span class="action-tag">author</span>
+        <h3>keystone new &lt;kind&gt; &lt;id&gt;</h3>
+        <p>Scaffold any of the ten kinds, a policy, or an adapter.</p>
+      </div>
+      <div class="action">
+        <span class="action-tag">deliver</span>
+        <h3>keystone index / project</h3>
+        <p>Rebuild the descriptor index, then deliver <code>.agents/</code> to every host.</p>
+      </div>
+      <div class="action">
+        <span class="action-tag">check</span>
+        <h3>keystone verify / budget</h3>
+        <p>Check policy drift, strict items, budget caps, and projection drift. Show each host's context.</p>
+      </div>
+    </div>
+
+    <div class="page-foot">
+      <span class="built">Built with <a href="index.html">Keystone</a> · the charter framework — context management</span>
+      <span><a href="index.html">Home</a> · <a href="docs.html">Reference</a> · <a href="https://github.com/tacoda/keystone" target="_blank" rel="noopener">GitHub ↗</a></span>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  // ---------- Mermaid configuration ----------
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        background: '#13161d',
+        primaryColor: '#1a1e28',
+        primaryTextColor: '#e2e8f0',
+        primaryBorderColor: '#252a38',
+        lineColor: '#64748b',
+        secondaryColor: '#1a1e28',
+        tertiaryColor: '#13161d',
+        clusterBkg: '#0d0f14',
+        clusterBorder: '#252a38',
+        edgeLabelBackground: '#0d0f14',
+        fontFamily: 'IBM Plex Mono, monospace',
+        fontSize: '13px'
+      },
+      flowchart: { curve: 'basis', padding: 18, htmlLabels: true }
+    });
+  }
+
+  // ---------- SPA router ----------
+  (function(){
+    var pages = document.querySelectorAll('.page');
+    var links = document.querySelectorAll('.nav-link');
+    var menuToggle = document.querySelector('.menu-toggle');
+    var sidebar = document.getElementById('sidebar');
+    var renderedMermaid = new Set();
+
+    function setActive(id) {
+      var found = false;
+      pages.forEach(function(p){
+        if (p.id === id) { p.classList.add('active'); found = true; }
+        else p.classList.remove('active');
+      });
+      if (!found) {
+        // fallback to introduction
+        document.getElementById('introduction').classList.add('active');
+        id = 'introduction';
+      }
+      links.forEach(function(a){
+        var href = a.getAttribute('href') || '';
+        a.classList.toggle('active', href === '#' + id);
+      });
+      // Render any mermaid in the now-active page once
+      var page = document.getElementById(id);
+      if (page && window.mermaid) {
+        var nodes = page.querySelectorAll('.mermaid');
+        var pending = [];
+        nodes.forEach(function(n){
+          if (!renderedMermaid.has(n)) pending.push(n);
+        });
+        if (pending.length) {
+          try {
+            mermaid.run({ nodes: pending });
+            pending.forEach(function(n){ renderedMermaid.add(n); });
+          } catch(e) { /* mermaid may throw on already-rendered nodes; ignore */ }
+        }
+      }
+      // Scroll content to top on section change
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Close mobile sidebar
+      if (sidebar) sidebar.classList.remove('open');
+      // Update document title
+      var pageEl = document.getElementById(id);
+      var title = pageEl && pageEl.dataset && pageEl.dataset.title ? pageEl.dataset.title : '';
+      document.title = title ? ('Keystone Guide — ' + title) : 'Keystone Guide';
+    }
+
+    function routeFromHash() {
+      var hash = (location.hash || '').replace(/^#/, '');
+      if (!hash) hash = 'introduction';
+      setActive(hash);
+    }
+
+    window.addEventListener('hashchange', routeFromHash);
+    routeFromHash();
+
+    // Mobile menu toggle
+    if (menuToggle && sidebar) {
+      menuToggle.addEventListener('click', function(){
+        sidebar.classList.toggle('open');
+      });
+    }
+  })();
+
+  // ---------- Terminal hero animation ----------
+  (function(){
+    var sp = document.getElementById('spark');
+    var el = document.getElementById('elapsed');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (sp && !reduce) {
+      var sparks = ['✶','✳','✺','✸','✦'], si = 0;
+      setInterval(function(){ si = (si + 1) % sparks.length; sp.textContent = sparks[si]; }, 240);
+    }
+
+    if (el && !reduce) {
+      var t = 3;
+      setInterval(function(){ t = (t + 1) % 60; el.textContent = t; }, 1000);
+    }
+  })();
+</script>
+
