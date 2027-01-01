@@ -144,7 +144,7 @@ func reportAmbientLoad(projectDir, _ string) error {
 		return err
 	}
 	fmt.Fprintln(os.Stdout)
-	printBudgetSummary(os.Stdout, r)
+	printBudgetSummary(os.Stdout, r, false)
 	return nil
 }
 

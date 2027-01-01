@@ -97,14 +97,19 @@ func printViolations(w io.Writer, vs []budget.Violation) {
 }
 
 // printBudgetSummary is the short form for init and doctor: one line per
-// host, then any exceeded cap.
-func printBudgetSummary(w io.Writer, r budget.Report) {
-	fmt.Fprintln(w, "  context loaded every session (word-count estimate):")
-	for _, h := range r.Hosts {
-		fmt.Fprintf(w, "    %-15s %6d\n", h.Host, h.Always)
+// host, then any exceeded cap. When quiet is set (doctor --quiet) only the
+// exceeded caps print — an over-cap is a warning, the rest is informational.
+func printBudgetSummary(w io.Writer, r budget.Report, quiet bool) {
+	if !quiet {
+		fmt.Fprintln(w, "  context loaded every session (word-count estimate):")
+		for _, h := range r.Hosts {
+			fmt.Fprintf(w, "    %-15s %6d\n", h.Host, h.Always)
+		}
 	}
 	printViolations(w, r.Violations)
-	fmt.Fprintln(w, "  (`keystone budget` for the breakdown)")
+	if !quiet {
+		fmt.Fprintln(w, "  (`keystone budget` for the breakdown)")
+	}
 }
 
 func printBudgetUsage(w io.Writer) {
