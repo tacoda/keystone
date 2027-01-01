@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -10,11 +11,14 @@ import (
 	"github.com/tacoda/keystone/internal/framework/primitive"
 )
 
-// runList handles `keystone list [<kind>] [--tag <tag>]... [--dir <path>]`.
+// runList handles `keystone list [<kind>] [--tag <tag>]... [--json]
+// [--dir <path>]`.
 //
 // Walks the charter, applies composition, and prints one line per
 // matching primitive: `<kind>  <id>  <description>` with optional
-// `[tag1, tag2]` suffix when tags are declared.
+// `[tag1, tag2]` suffix when tags are declared. With `--json` the
+// matches are printed as a JSON array of objects instead (kind, id,
+// description, tags); filters behave identically.
 //
 // Filtering:
 //   - Optional positional argument <kind> narrows to that kind.
@@ -27,12 +31,15 @@ func runList(args []string) error {
 	dir := "."
 	var kindFilter string
 	var tags []string
+	asJSON := false
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
 		case a == "--help" || a == "-h":
 			printListUsage(os.Stdout)
 			return nil
+		case a == "--json":
+			asJSON = true
 		case a == "--dir":
 			if i+1 >= len(args) {
 				return fmt.Errorf("flag %s requires a value", a)
@@ -76,8 +83,40 @@ func runList(args []string) error {
 	matched := filterPrimitives(composed, kindFilter, tags)
 	primitive.SortByKind(matched)
 
+	if asJSON {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		enc.SetEscapeHTML(false)
+		return enc.Encode(listJSONEntries(matched))
+	}
 	printListed(matched)
 	return nil
+}
+
+// listJSONEntry is one `--json` match: kind, id, description, tags.
+type listJSONEntry struct {
+	Kind        string   `json:"kind"`
+	ID          string   `json:"id"`
+	Description string   `json:"description"`
+	Tags        []string `json:"tags"`
+}
+
+// listJSONEntries projects the matches into the `--json` output shape.
+func listJSONEntries(matched []primitive.Primitive) []listJSONEntry {
+	entries := make([]listJSONEntry, 0, len(matched))
+	for _, p := range matched {
+		tags := p.Tags
+		if tags == nil {
+			tags = []string{}
+		}
+		entries = append(entries, listJSONEntry{
+			Kind:        p.Kind,
+			ID:          p.ID,
+			Description: p.Description,
+			Tags:        tags,
+		})
+	}
+	return entries
 }
 
 // printListed prints the matches as a table under a heading per kind.
@@ -156,7 +195,7 @@ func printListUsage(w *os.File) {
 	fmt.Fprint(w, `keystone list — list primitives by kind and / or tag
 
 Usage:
-  keystone list [<kind>] [--tag <tag>]... [--dir <path>]
+  keystone list [<kind>] [--tag <tag>]... [--json] [--dir <path>]
 
 Walks the charter, applies composition, and prints one line per
 matching primitive (kind / id / description, with declared tags in
@@ -168,6 +207,8 @@ Filters:
                     document.
   --tag <tag>       Repeatable. Multiple --tag arguments AND together —
                     a primitive must declare every requested tag.
+  --json            Print matches as a JSON array of objects (kind, id,
+                    description, tags) instead of the text table.
   --dir <path>      Project root (defaults to cwd).
 
 Examples:
